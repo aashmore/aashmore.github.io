@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Torque on a disk</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #e6ebf0; --panel: #fff; --ink: #0f1720; --muted: #46535f;
+    --line: #c5ced6; --grid: #e8edf1; --accent: #0f7f73;
+    --force: #2467a6; --motion: #a85804; --disk: #eef3f7; --rim: #758596;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0b1015; --panel: #141b22; --ink: #f1f5f9; --muted: #a9b6c2;
+    --line: #35434f; --grid: #26323c; --accent: #3fc9b8;
+    --force: #7db9f3; --motion: #ffb34f; --disk: #202e3a; --rim: #a9b9c4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: clamp(15px, 1.05vw, 20px)/1.35 "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main { display: grid; gap: 12px; max-width: 730px; margin: auto; padding: 14px; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: clamp(26px, 2.3vw, 46px); line-height: 1.1; }
+  h2 { font-size: clamp(17px, 1.3vw, 26px); }
+  .head, .toolbar, .buttons, .legend, .motion-values {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px;
+  }
+  .head { justify-content: space-between; }
+  .subtitle { margin-top: 5px; color: var(--muted); }
+  .layout { display: grid; min-height: 0; gap: 12px; }
+  .panel {
+    min-width: 0; min-height: 0; padding: clamp(12px, 1.3vw, 24px);
+    border-radius: 12px; border: 1px solid var(--line); background: var(--panel);
+  }
+  .scene, .analysis { display: flex; flex-direction: column; gap: 8px; }
+  .legend { color: var(--muted); }
+  .legend span { display: inline-flex; gap: 7px; align-items: center; }
+  .legend i { display: inline-block; width: 18px; height: 4px; border-radius: 3px; }
+  .legend [hidden] { display: inline-flex; visibility: hidden; }
+  .legend mover mo { font-size: .62em; }
+  .scene svg { display: block; width: 100%; min-height: 0; aspect-ratio: 424 / 430; }
+  .turn { fill: var(--ink); font-family: "Cambria Math", math; font-size: 20px; }
+  .vector-label { fill: currentColor; pointer-events: none; }
+  .vector-label text {
+    font: italic 22px "Cambria Math", math;
+    paint-order: stroke; stroke: var(--panel); stroke-width: 2.5px;
+  }
+  .vector-label path { fill: none; stroke: currentColor; stroke-width: 1.2px; stroke-linecap: round; stroke-linejoin: round; }
+  #radius-label { color: var(--accent); }
+  #force-label { color: var(--force); }
+  .analysis { font-variant-numeric: tabular-nums; }
+  .measurement { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 16px; }
+  #torque { font-size: clamp(32px, 3.2vw, 60px); font-weight: 700; line-height: 1.16; }
+  #direction { font-weight: 650; color: var(--accent); }
+  math { font-family: "Cambria Math", "STIX Two Math", math; }
+  .equation {
+    display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px .2em;
+    font-size: clamp(17px, 1.3vw, 27px);
+  }
+  .motion-values { color: var(--muted); }
+  .motion-values strong { color: var(--ink); }
+  .graph {
+    flex: 1; display: flex; flex-direction: column; min-height: 0;
+    gap: 4px; padding-top: 10px; border-top: 1px solid var(--line);
+  }
+  .graph svg { display: block; width: 100%; min-height: 0; aspect-ratio: 500 / 200; }
+  .model, footer { color: var(--muted); font-size: clamp(13px, .93vw, 17px); }
+  .controls { display: grid; gap: 10px 22px; }
+  .parameters, .transport { display: grid; gap: 10px 18px; }
+  .parameter { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 8px; }
+  .parameter label:first-child { font-weight: 600; }
+  .parameter input[type="range"] { grid-column: 1 / -1; }
+  .numeric { white-space: nowrap; color: var(--muted); }
+  input, button, select { font: inherit; }
+  input[type="number"], button, select {
+    color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+  }
+  input[type="number"] { width: 5.1em; padding: 3px 6px; text-align: right; }
+  button, select { min-height: 38px; padding: 6px 12px; }
+  button { cursor: pointer; font-weight: 600; }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .primary { min-width: 82px; background: var(--ink); color: var(--panel); border-color: var(--ink); }
+  input[type="range"] { width: 100%; min-width: 0; margin: 0; height: 26px; accent-color: var(--accent); }
+  .timeline { display: grid; grid-template-columns: auto minmax(80px, 1fr) auto; gap: 8px; align-items: center; }
+  #time-value { min-width: 4.1em; text-align: right; font-variant-numeric: tabular-nums; }
+  #show { display: none; position: fixed; bottom: 10px; right: 14px; }
+  body.clean .toolbar, body.clean .controls, body.clean footer { display: none; }
+  body.clean #show { display: block; }
+  body.clean main { padding-bottom: 55px; }
+  @media (min-width: 620px) { .parameters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 900px) and (min-height: 520px) {
+    main {
+      max-width: none; height: 100dvh; grid-template-rows: auto minmax(0, 1fr) auto auto;
+      padding: clamp(12px, 1.7vh, 24px) clamp(16px, 1.9vw, 36px);
+    }
+    .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .scene svg, .graph svg { flex: 1; aspect-ratio: auto; }
+    .transport { grid-template-columns: auto minmax(150px, 1fr); align-items: center; }
+    body.clean main { grid-template-rows: auto minmax(0, 1fr); }
+  }
+  @media (max-width: 480px) {
+    main { padding: 10px; }
+    .analysis { gap: 7px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="head">
+    <div>
+      <h1>Torque on a disk</h1>
+      <p class="subtitle">Anti-clockwise is positive. The disk starts from rest.</p>
+    </div>
+    <div class="toolbar">
+      <button id="theme" type="button">Dark mode</button>
+      <button id="hide" type="button">Hide controls</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <section class="panel scene" aria-labelledby="disk-heading">
+      <h2 id="disk-heading">Disk viewed from above</h2>
+      <div class="legend">
+        <span><i style="background:var(--accent)"></i>Position vector <math><mover accent="true"><mi>r</mi><mo stretchy="false">→</mo></mover></math></span>
+        <span><i style="background:var(--force)"></i>Applied force <math><mover accent="true"><mi>F</mi><mo stretchy="false">→</mo></mover></math></span>
+        <span id="arrow-scale-note" hidden>Arrow shortened to fit</span>
+      </div>
+      <svg id="disk-diagram" viewBox="48 -10 424 430" role="img" aria-label="Disk with a marked spoke, a position vector from the axis to the point where the force is applied, a force arrow, and an arc showing the angle between the vectors">
+        <g transform="translate(260 205)">
+          <circle r="133" fill="var(--disk)" stroke="var(--rim)" stroke-width="3"/>
+          <g id="rotor">
+            <g stroke="var(--line)" stroke-width="2">
+              <path d="M -133 0 H 133 M 0 -133 V 133 M -94 -94 L 94 94 M -94 94 L 94 -94"/>
+            </g>
+            <circle cx="121" cy="0" r="7" fill="var(--ink)"/>
+            <path id="radius-arrow" fill="var(--accent)"/>
+            <g id="force-point" fill="none">
+              <line x2="38" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="4 4"/>
+              <path id="angle-arc" stroke="var(--muted)" stroke-width="1.8"/>
+              <path id="force-arrow" fill="var(--force)"/>
+            </g>
+          </g>
+          <circle r="5" fill="var(--ink)" stroke="var(--panel)" stroke-width="1.5"/>
+          <text id="angle-label" class="turn" text-anchor="middle" dominant-baseline="central">θ</text>
+          <g id="radius-label" class="vector-label" aria-hidden="true">
+            <text y="7" text-anchor="middle">r</text>
+            <path d="M -3.5 -11 H 3.5 M 1.5 -13 L 3.5 -11 L 1.5 -9"/>
+          </g>
+          <g id="force-label" class="vector-label" aria-hidden="true">
+            <text y="7" text-anchor="middle">F</text>
+            <path d="M -4 -13 H 4 M 2 -15 L 4 -13 L 2 -11"/>
+          </g>
+        </g>
+      </svg>
+    </section>
+
+    <section class="panel analysis" aria-labelledby="torque-heading">
+      <h2 id="torque-heading">Torque about the center</h2>
+      <div class="measurement" aria-live="polite">
+        <strong id="torque"></strong>
+        <span id="direction"></span>
+      </div>
+      <div class="equation" aria-label="Torque equals radius times force times sine of the angle">
+        <math>
+          <mi>τ</mi><mo>=</mo><mi>r</mi><mi>F</mi><mspace width=".16em"/><mi>sin</mi><mo>&#x2061;</mo><mi>θ</mi>
+        </math>
+        <math>
+          <mo>=</mo><mo>(</mo><mn id="eq-radius"></mn><mspace width=".25em"/><mtext>m</mtext><mo>)</mo>
+          <mo>(</mo><mn id="eq-force"></mn><mspace width=".25em"/><mtext>N</mtext><mo>)</mo>
+          <mi>sin</mi><mo>&#x2061;</mo><mo>(</mo><mn id="eq-angle"></mn><mo>°</mo><mo>)</mo>
+        </math>
+      </div>
+      <div class="motion-values">
+        <span>Angular acceleration <strong id="alpha"></strong></span>
+        <span>Angular velocity <strong id="omega"></strong></span>
+        <span>Time <strong id="motion-time"></strong></span>
+      </div>
+      <div class="graph">
+        <h2>Angular velocity over time</h2>
+        <svg viewBox="0 0 500 200" role="img" aria-label="Angular velocity against time, with slope equal to angular acceleration">
+          <g id="graph-grid" fill="var(--muted)" font-size="15"></g>
+          <path id="graph-prediction" fill="none" stroke="var(--motion)" stroke-width="2" stroke-dasharray="5 5"/>
+          <path id="graph-history" fill="none" stroke="var(--motion)" stroke-width="3"/>
+          <circle id="graph-dot" r="5.5" fill="var(--motion)" stroke="var(--panel)" stroke-width="2"/>
+        </svg>
+      </div>
+      <p class="model">The force turns with the disk and keeps the same angle to the radius.
+        The disk has a radius of 1 m and a moment of inertia of 4 kg·m². The axle is frictionless.</p>
+    </section>
+  </div>
+
+  <section class="panel controls" aria-label="Animation controls">
+    <div class="parameters">
+      <div class="parameter">
+        <label for="radius">Distance from axis, <i>r</i></label>
+        <div class="numeric"><input id="radius-number" type="number" min="0" max="1" step=".01" value="0.60" aria-label="Distance from axis in meters"> m</div>
+        <input id="radius" type="range" min="0" max="1" step=".01" value="0.60">
+      </div>
+      <div class="parameter">
+        <label for="force">Force, <i>F</i></label>
+        <div class="numeric"><input id="force-number" type="number" min="0" max="10" step=".1" value="8" aria-label="Force in newtons"> N</div>
+        <input id="force" type="range" min="0" max="10" step=".1" value="8">
+      </div>
+      <div class="parameter">
+        <label for="angle">Angle from outward radius, θ</label>
+        <div class="numeric"><input id="angle-number" type="number" min="-180" max="180" step="1" value="60" aria-label="Signed angle in degrees from the outward radius"> °</div>
+        <input id="angle" type="range" min="-180" max="180" step="1" value="60">
+      </div>
+    </div>
+    <div class="transport">
+      <div class="buttons">
+        <button id="play" class="primary" type="button">Play</button>
+        <button id="reset" type="button">Restart</button>
+        <label>Playback <select id="rate">
+          <option value=".25">0.25×</option>
+          <option value=".5">0.5×</option>
+          <option value="1" selected>1×</option>
+        </select></label>
+      </div>
+      <label class="timeline">Time <input id="time" type="range" min="0" max="6" step=".01" value="0"><output id="time-value" for="time">0.00 s</output></label>
+    </div>
+  </section>
+  <footer>Space: play or pause · R: restart · H: controls · T: theme · F11: full screen</footer>
+</main>
+<button type="button" id="show">Show controls</button>
+<script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const { width: viewWidth, height: viewHeight } = $('disk-diagram').viewBox.baseVal;
+  const forceTipLimit = Math.min(viewWidth, viewHeight) / 2 - 12;
+  const inertia = 4, diskRadius = 133, duration = Number($('time').max);
+  const state = { radius: 0, force: 0, angle: 0, forceLength: 0, torque: 0, alpha: 0, time: 0, playing: false };
+  let frame = null, previousFrame = null, graphLimit = 1;
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const radians = degrees => degrees * Math.PI / 180;
+  const point = (radius, angle) => [radius * Math.cos(angle), -radius * Math.sin(angle)];
+  const graphX = time => 52 + 420 * time / duration;
+  const graphY = velocity => 94 - 65 * velocity / graphLimit;
+
+  function arrowShape(length, shaftWidth, headLength, headWidth) {
+    if (length === 0) return '';
+    const scale = Math.min(1, length / (headLength + shaftWidth));
+    const base = length - scale * headLength;
+    const shaft = scale * shaftWidth / 2, head = scale * headWidth / 2;
+    return `M 0 ${-shaft} H ${base} V ${-head} L ${length} 0 L ${base} ${head} V ${shaft} H 0 Z`;
+  }
+
+  function signed(value) {
+    if (value === 0) return '0.00';
+    const magnitude = Math.abs(value);
+    const decimals = magnitude >= .01 ? 2 : Math.ceil(-Math.log10(magnitude)) + 1;
+    return (value > 0 ? '+' : '−') + magnitude.toFixed(decimals);
+  }
+
+  function makeGraphMark(tag, attributes, text) {
+    const mark = document.createElementNS(svgNS, tag);
+    for (const [key, value] of Object.entries(attributes)) mark.setAttribute(key, value);
+    if (text !== undefined) mark.textContent = text;
+    $('graph-grid').append(mark);
+  }
+
+  function drawGraphAxes() {
+    const limit = Math.abs(state.alpha) * duration;
+    graphLimit = [1, 2, 4, 6, 10, 16].find(value => value >= limit) ?? 16;
+    $('graph-grid').replaceChildren();
+    for (const t of [0, 2, 4, 6]) {
+      const x = graphX(t);
+      makeGraphMark('line', { x1: x, x2: x, y1: 29, y2: 159, stroke: 'var(--grid)' });
+      makeGraphMark('text', { x, y: 179, 'text-anchor': 'middle' }, t);
+    }
+    for (const v of [graphLimit, 0, -graphLimit]) {
+      const y = graphY(v);
+      makeGraphMark('line', { x1: 52, x2: 472, y1: y, y2: y, stroke: v ? 'var(--grid)' : 'var(--rim)' });
+      makeGraphMark('text', { x: 43, y: y + 5, 'text-anchor': 'end' }, String(v).replace('-', '−'));
+    }
+    makeGraphMark('text', { x: 52, y: 18 }, 'ω (rad/s)');
+    makeGraphMark('text', { x: 472, y: 195, 'text-anchor': 'end' }, 't (s)');
+    $('graph-prediction').setAttribute('d', `M 52 94 L 472 ${graphY(state.alpha * duration)}`);
+  }
+
+  function drawSetup() {
+    const radius = diskRadius * state.radius;
+    const angle = radians(state.angle);
+    const preferredLength = 14.2 * state.force;
+    // Intersect the force direction with a circle that stays in view as the disk turns.
+    const [along, across] = point(radius, angle);
+    const availableLength = Math.sqrt(forceTipLimit ** 2 - across ** 2) - along;
+    const forceLength = Math.min(preferredLength, availableLength);
+    state.forceLength = forceLength;
+    $('radius-label').style.display = state.radius ? '' : 'none';
+    $('force-label').style.display = state.force ? '' : 'none';
+    $('arrow-scale-note').hidden = forceLength === preferredLength;
+    const [ax, ay] = point(27, angle);
+    const arc = state.angle ? `M 27 0 A 27 27 0 0 ${state.angle < 0 ? 1 : 0} ${ax} ${ay}` : '';
+    $('radius-arrow').setAttribute('d', arrowShape(radius, 5, 14, 12));
+    $('force-point').setAttribute('transform', `translate(${radius} 0)`);
+    $('force-arrow').setAttribute('d', arrowShape(forceLength, 4.5, 18, 15));
+    $('force-arrow').setAttribute('transform', `rotate(${-state.angle})`);
+    $('force-arrow').style.display = state.force ? '' : 'none';
+    $('angle-arc').setAttribute('d', arc);
+    $('angle-label').style.display = state.angle === 0 ? 'none' : '';
+    $('eq-radius').textContent = state.radius.toFixed(2);
+    $('eq-force').textContent = state.force.toFixed(1);
+    $('eq-angle').textContent = String(state.angle).replace('-', '−');
+    $('torque').textContent = signed(state.torque) + ' N·m';
+    $('direction').textContent = state.torque > 0 ? 'Anti-clockwise' : state.torque < 0 ? 'Clockwise' : 'No torque';
+    $('alpha').textContent = signed(state.alpha) + ' rad/s²';
+    drawGraphAxes();
+  }
+
+  function drawMotion() {
+    const angle = .5 * state.alpha * state.time ** 2;
+    const velocity = state.alpha * state.time;
+    $('rotor').setAttribute('transform', `rotate(${-angle * 180 / Math.PI})`);
+    const [px, py] = point(diskRadius * state.radius, angle);
+    const [tx, ty] = point(42, angle + radians(state.angle) / 2);
+    $('angle-label').setAttribute('x', px + tx);
+    $('angle-label').setAttribute('y', py + ty);
+    // Keep the labels upright as they move alongside the arrows.
+    const side = state.angle < 0 ? -1 : 1;
+    const [rx, ry] = point(20, angle - side * Math.PI / 2);
+    $('radius-label').setAttribute('transform', `translate(${px / 2 + rx} ${py / 2 + ry})`);
+    const forceAngle = angle + radians(state.angle);
+    const [fx, fy] = point(state.forceLength * .55, forceAngle);
+    const forceSide = Math.abs(state.angle) > 150 ? -side : side;
+    const [ox, oy] = point(22, forceAngle + forceSide * Math.PI / 2);
+    $('force-label').setAttribute('transform', `translate(${px + fx + ox} ${py + fy + oy})`);
+    const x = graphX(state.time), y = graphY(velocity);
+    $('graph-history').setAttribute('d', `M 52 94 L ${x} ${y}`);
+    $('graph-dot').setAttribute('cx', x);
+    $('graph-dot').setAttribute('cy', y);
+    $('omega').textContent = signed(velocity) + ' rad/s';
+    const time = state.time.toFixed(2) + ' s';
+    $('time').value = state.time;
+    $('time-value').value = time;
+    $('motion-time').textContent = time;
+  }
+
+  function setPlaying(playing) {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    previousFrame = null;
+    state.playing = playing;
+    $('play').textContent = playing ? 'Pause' : 'Play';
+    if (playing) frame = requestAnimationFrame(advance);
+  }
+
+  function advance(now) {
+    if (previousFrame !== null) {
+      const elapsed = Math.min((now - previousFrame) / 1000, .1);
+      state.time = Math.min(duration, state.time + elapsed * Number($('rate').value));
+      drawMotion();
+    }
+    previousFrame = now;
+    if (state.time >= duration) setPlaying(false);
+    else frame = requestAnimationFrame(advance);
+  }
+
+  function restart() {
+    setPlaying(false);
+    state.time = 0;
+    drawMotion();
+  }
+
+  function updateSetup() {
+    for (const id of ['radius', 'force', 'angle']) state[id] = Number($(id).value);
+    const sine = state.angle % 180 === 0 ? 0 : Math.sin(radians(state.angle));
+    state.torque = state.radius * state.force * sine;
+    state.alpha = state.torque / inertia;
+    drawSetup();
+    restart();
+  }
+
+  for (const id of ['radius', 'force', 'angle']) {
+    const range = $(id), number = $(id + '-number');
+    range.addEventListener('input', () => {
+      number.value = range.value;
+      updateSetup();
+    });
+    number.addEventListener('input', () => {
+      if (!number.validity.valid || !Number.isFinite(number.valueAsNumber)) return;
+      range.value = number.valueAsNumber;
+      updateSetup();
+    });
+    number.addEventListener('change', () => {
+      if (Number.isFinite(number.valueAsNumber)) {
+        range.value = clamp(number.valueAsNumber, Number(range.min), Number(range.max));
+      }
+      number.value = range.value;
+      updateSetup();
+    });
+  }
+
+  function togglePlay() {
+    if (state.playing) {
+      setPlaying(false);
+      return;
+    }
+    if (state.time >= duration) restart();
+    setPlaying(true);
+  }
+  $('play').addEventListener('click', togglePlay);
+  $('reset').addEventListener('click', restart);
+  $('time').addEventListener('input', () => {
+    setPlaying(false);
+    state.time = Number($('time').value);
+    drawMotion();
+  });
+
+  function toggleTheme() {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    $('theme').textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+  function setControlsHidden(hidden) {
+    document.body.classList.toggle('clean', hidden);
+    (hidden ? $('show') : $('hide')).focus();
+  }
+  $('theme').addEventListener('click', toggleTheme);
+  $('hide').addEventListener('click', () => setControlsHidden(true));
+  $('show').addEventListener('click', () => setControlsHidden(false));
+  document.addEventListener('keydown', event => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input, select')) return;
+    if (event.code === 'Space' && !event.target.matches('button')) {
+      event.preventDefault();
+      togglePlay();
+    } else if (event.key.toLowerCase() === 'r') restart();
+    else if (event.key.toLowerCase() === 'h') setControlsHidden(!document.body.classList.contains('clean'));
+    else if (event.key.toLowerCase() === 't') toggleTheme();
+  });
+  updateSetup();
+})();
+</script>
+</body>
+</html>
