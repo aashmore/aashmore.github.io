@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forces and torque</title>
+<style>
+:root{color-scheme:light;--bg:#e6ebf0;--panel:#fff;--ink:#0f1720;--muted:#46535f;--line:#c5ced6;--accent:#0f7f73;--weight:#6340c4;--support:#0f7f73;--friction:#2467a6;--body:#bfcedc;--table:#e9eef3;--book:#a6c8c7}
+:root[data-dark]{color-scheme:dark;--bg:#0b1015;--panel:#141b22;--ink:#f1f5f9;--muted:#a9b6c2;--line:#35434f;--accent:#3fc9b8;--weight:#b49aff;--support:#59d1bf;--friction:#84bdff;--body:#40586f;--table:#283541;--book:#355e63}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(15px,1.15vw,20px)/1.35 "Instrument Sans",system-ui,"Segoe UI",sans-serif}
+main{max-width:1550px;min-height:100dvh;margin:auto;padding:clamp(12px,2vw,28px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px}
+header,.toolbar,.buttons,.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between}
+h1{margin:0;font-size:clamp(25px,3vw,40px);letter-spacing:-.035em}
+h2{margin:0;font-size:1.18em}
+p{margin:0}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.42em .75em;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#play{background:var(--ink);color:var(--panel);min-width:7em}
+.board{min-height:0;display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:14px}
+.panel{border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.motion{margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+.canvas-wrap{position:relative;min-height:0}
+canvas{position:absolute;width:100%;height:100%;display:block;touch-action:pan-y}
+.legend{padding:8px 14px 12px;color:var(--muted);font-size:.89em;gap:6px 18px}
+.legend span{display:inline-flex;align-items:center;gap:.45em}
+.legend i{width:16px;height:4px;border-radius:3px;background:var(--c)}
+.readout{padding:clamp(12px,1.5vw,22px);display:flex;flex-direction:column;gap:.6em}
+#description,#status,#extra{color:var(--muted);font-size:.88em}
+dl{margin:0;display:grid;grid-template-columns:1fr auto;gap:.46em .6em;font-size:.94em;font-variant-numeric:tabular-nums}
+dt,dd{margin:0}
+dd{text-align:right;font-weight:680;white-space:nowrap}
+#force-values{border-top:1px solid var(--line);padding-top:.65em}
+.controls{padding:10px 14px;display:grid;gap:8px 18px;grid-template-columns:1fr 1fr}
+.control{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px}
+.control input{grid-column:1/-1;width:100%;min-width:0;accent-color:var(--accent);margin:0}
+.control output{font-variant-numeric:tabular-nums;color:var(--muted)}
+.buttons{align-self:center}
+[hidden]{display:none!important}
+body.clean .controls,body.clean .config{display:none}
+#balance{grid-column:1/-1;justify-self:start;font-size:.85em}
+@media(min-width:820px) and (min-height:580px){main{height:100dvh}}
+@media(max-width:819px),(max-height:579px){.canvas-wrap{height:clamp(225px,54vw,460px)}}
+@media(max-width:690px){.board,.controls{grid-template-columns:1fr}.toolbar{gap:6px}.readout{padding:13px}}
+</style>
+<main>
+<header>
+  <h1>Forces and torque</h1>
+  <nav class="toolbar" aria-label="Scene">
+    <button data-scene="rod" aria-pressed="true">Hinged rod</button>
+    <button data-scene="beam" aria-pressed="false">Boxes on a beam</button>
+    <button data-scene="book" aria-pressed="false">Falling book</button>
+    <button id="theme" class="config" aria-pressed="false">Dark mode</button>
+    <button id="hide" aria-pressed="false">Hide controls</button>
+  </nav>
+</header>
+<div class="board">
+  <figure class="panel motion">
+    <div class="canvas-wrap"><canvas id="stage" role="img" aria-label="Force diagram and motion about a fixed axis"></canvas></div>
+    <figcaption class="legend">
+      <span><i style="--c:var(--weight)"></i>Weight</span>
+      <span><i style="--c:var(--support)"></i><span id="support-key">Hinge force</span></span>
+      <span id="friction-key" hidden><i style="--c:var(--friction)"></i>Static friction</span>
+    </figcaption>
+  </figure>
+  <aside class="panel readout">
+    <h2 id="phase">At release</h2>
+    <p id="description"></p>
+    <dl id="motion-values"></dl>
+    <dl id="force-values"></dl>
+    <p id="extra"></p>
+    <p id="status" role="status"></p>
+  </aside>
+</div>
+<section class="panel controls" aria-label="Animation controls">
+  <div class="control" id="box-a" hidden><label for="a">2 kg box position</label><output for="a"></output><input type="range" id="a" min="-1.36" max="1.36" step=".01" value="-.5"></div>
+  <div class="control" id="box-b" hidden><label for="b">1 kg box position</label><output for="b"></output><input type="range" id="b" min="-1.36" max="1.36" step=".01" value="1"></div>
+  <div class="control" id="angle-control" hidden><label for="angle">Starting angle from upright</label><output for="angle"></output><input type="range" id="angle" min="0" max="85" step="any" value="10"><button id="balance">Set to balance point</button></div>
+  <div class="buttons">
+    <button id="play">Release</button><button id="reset">Reset</button>
+    <label for="speed">Speed</label><select id="speed"><option value=".15">0.15×</option><option value=".3" selected>0.3×</option><option value=".6">0.6×</option><option value="1">1×</option></select>
+  </div>
+  <div class="control"><label for="time">Time</label><output for="time"></output><input type="range" id="time" min="0" max="1" value="0" step="any"></div>
+</section>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const g = 9.8;
+const rad = Math.PI / 180;
+const beamHalf = 1.52;
+const boxWidth = .32;
+const boxHeight = .28;
+const beamHeight = .08;
+const boxY = (beamHeight + boxHeight) / 2;
+const bookWidth = .06;
+const bookHeight = .24;
+const bookMass = 1;
+const critical = Math.atan(bookWidth / bookHeight);
+const corner = {x:-bookWidth/2, y:bookHeight/2};
+const rotate = ({x,y},q) => ({x:x*Math.cos(q)-y*Math.sin(q),y:x*Math.sin(q)+y*Math.cos(q)});
+const clamp = (v,lo,hi) => Math.max(lo,Math.min(hi,v));
+const nearZero = value => Math.abs(value) < 1e-8;
+let scene = 'rod';
+let model, samples, end, time, forceScale, playing = false, lastFrame = 0, frameId = 0;
+const canvas = $('stage');
+const ctx = canvas.getContext('2d');
+let view;
+
+function makeModel() {
+  if (scene === 'rod') return {
+    initial:0, min:-90*rad, max:0, inertia:2*.6**2/3,
+    masses:[{m:2,x:.3,y:0}], endText:'Rod reaches vertical.'
+  };
+  if (scene === 'beam') {
+    const masses = [{m:2,x:Number($('a').value),y:boxY},{m:1,x:Number($('b').value),y:boxY}];
+    return {
+      initial:0, min:-55*rad, max:55*rad, masses,
+      inertia:masses.reduce((sum,{m,x,y}) => sum + m*(x*x+y*y+(boxWidth**2+boxHeight**2)/12),0),
+      endText:'Playback ends at 55° of tilt.'
+    };
+  }
+  return {
+    initial:-Number($('angle').value)*rad, min:-90*rad, max:0,
+    inertia:bookMass*(bookWidth**2+bookHeight**2)/3,
+    masses:[{m:bookMass,...corner}]
+  };
+}
+
+function forces(q,w) {
+  const points = model.masses.map(({m,x,y}) => ({m,...rotate({x,y},q)}));
+  const torque = points.reduce((sum,{m,x}) => sum-m*g*x,0);
+  const alpha = torque/model.inertia;
+  let rx = 0, ry = 0;
+  for (const {m,x,y} of points) {
+    rx += m*(-alpha*y-w*w*x);
+    ry += m*(g+alpha*x-w*w*y);
+  }
+  return {points,torque,alpha,rx,ry};
+}
+
+function plan() {
+  model = makeModel();
+  let q = model.initial, w = 0, t = 0;
+  const upright = scene === 'book' && nearZero(q);
+  const balanced = upright || nearZero(forces(q,w).alpha);
+  samples = [{q,w,t}];
+  const dt = .002;
+  if (!balanced) {
+    while (t < 6) {
+      const a = forces(q,w).alpha;
+      const nextQ = q+w*dt+a*dt*dt/2;
+      const nextW = w+(a+forces(nextQ,w).alpha)*dt/2;
+      if (nextQ < model.min || nextQ > model.max) {
+        const limit = clamp(nextQ,model.min,model.max);
+        const portion = (limit-q)/(nextQ-q);
+        samples.push({q:limit,w:w+(nextW-w)*portion,t:t+dt*portion});
+        break;
+      }
+      q = nextQ; w = nextW; t += dt;
+      samples.push({q,w,t});
+    }
+  }
+  end = samples.at(-1).t;
+  const maxReaction = samples.reduce((peak,{q,w}) => {
+    const {rx,ry}=forces(q,w);
+    return Math.max(peak,Math.hypot(rx,ry));
+  },0);
+  forceScale = Math.min(scene==='book'?4.7:scene==='rod'?2:3.6,100/Math.max(maxReaction,...model.masses.map(({m})=>m*g)));
+  if (scene !== 'beam') forceScale *= 1.5;
+  time = 0;
+  pause();
+  $('time').max = end || 1;
+  $('time').disabled = !end;
+  $('play').disabled = !end;
+  $('status').textContent = balanced ? 'The net torque is zero. The object stays at rest.' : '';
+  render();
+}
+
+function stateAt() {
+  const index = clamp(Math.floor(time/.002),0,samples.length-1);
+  const a = samples[index], b = samples[index+1];
+  if (!b || time === 0) return a;
+  const f = clamp((time-a.t)/(b.t-a.t),0,1);
+  return {q:a.q+(b.q-a.q)*f,w:a.w+(b.w-a.w)*f,t:time};
+}
+
+function rect(x,y,width,height,fill,stroke) {
+  ctx.fillStyle = fill; ctx.fillRect(x,y,width,height);
+  if (stroke) { ctx.strokeStyle = stroke; ctx.strokeRect(x,y,width,height); }
+}
+function circle(x,y,r,fill) {
+  ctx.beginPath(); ctx.arc(x,y,r,0,2*Math.PI); ctx.fillStyle=fill; ctx.fill();
+}
+function path(points,fill) {
+  ctx.beginPath(); ctx.moveTo(...points[0]);
+  for (const point of points.slice(1)) ctx.lineTo(...point);
+  ctx.closePath(); ctx.fillStyle=fill; ctx.fill();
+}
+function arrow(x,y,fx,fy,size,color) {
+  const dx=fx*size, dy=-fy*size, length=Math.hypot(dx,dy);
+  if (length < .6) return;
+  const angle=Math.atan2(dy,dx);
+  const head=Math.min(12,.48*length+2);
+  ctx.save(); ctx.translate(x,y); ctx.rotate(angle);
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(length-head*.45,0);
+  ctx.strokeStyle=color; ctx.lineWidth=3.2; ctx.stroke();
+  path([[length,0],[length-head,head*.43],[length-head,-head*.43]],color);
+  ctx.restore();
+}
+
+function draw(q,f,upright) {
+  const bounds=canvas.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  const dpr=window.devicePixelRatio || 1;
+  const width=Math.round(bounds.width*dpr), height=Math.round(bounds.height*dpr);
+  if(canvas.width!==width || canvas.height!==height){canvas.width=width;canvas.height=height;}
+  const k=Math.min(bounds.width/560,bounds.height/370);
+  ctx.setTransform(dpr*k,0,0,dpr*k,(width-560*dpr*k)/2,(height-370*dpr*k)/2);
+  ctx.clearRect(-width,-height,2*width,2*height);
+  const css=getComputedStyle(document.documentElement);
+  const c=name=>css.getPropertyValue('--'+name).trim();
+  const origin = scene==='rod' ? {x:167,y:151} : scene==='beam' ? {x:280,y:178} : {x:243,y:310};
+  const scale = scene==='rod' ? 340 : scene==='beam' ? 127 : 1100;
+  view={origin,scale,k,x0:(bounds.width-560*k)/2};
+  ctx.lineWidth=1.6;
+  if (scene==='rod') rect(origin.x-35,origin.y-43,35,147,c('table'),c('line'));
+  if (scene==='beam') {
+    path([[origin.x,origin.y],[origin.x-27,origin.y+43],[origin.x+27,origin.y+43]],c('body'));
+  }
+  if (scene==='book') rect(58,origin.y,470,25,c('table'),c('line'));
+
+  ctx.save(); ctx.translate(origin.x,origin.y); ctx.rotate(-q);
+  if (scene==='rod') rect(0,-7,.6*scale,14,c('body'),c('muted'));
+  if (scene==='beam') {
+    rect(-beamHalf*scale,-beamHeight*scale/2,2*beamHalf*scale,beamHeight*scale,c('body'),c('muted'));
+    for (const [i,{x,m}] of model.masses.entries()) {
+      rect((x-boxWidth/2)*scale,-(beamHeight/2+boxHeight)*scale,boxWidth*scale,boxHeight*scale,i ? c('table') : c('book'),c('muted'));
+      ctx.fillStyle=c('ink'); ctx.font='600 13px system-ui'; ctx.textAlign='center';
+      ctx.fillText(m+' kg',x*scale,-(beamHeight/2+boxHeight)*scale+14);
+    }
+  }
+  if (scene==='book') {
+    rect(-bookWidth*scale,-bookHeight*scale,bookWidth*scale,bookHeight*scale,c('book'),c('muted'));
+    rect(-bookWidth*scale,-bookHeight*scale,7,bookHeight*scale,c('muted'));
+  }
+  ctx.restore();
+
+  const contactX=origin.x-(upright ? bookWidth*scale/2 : 0);
+  const rx=upright?0:f.rx, ry=upright?bookMass*g:f.ry;
+  if (scene!=='book' || !upright) circle(origin.x,origin.y,4.5,c('ink'));
+  for (const {m,x,y} of f.points) {
+    const px=origin.x+x*scale, py=origin.y-y*scale;
+    circle(px,py,3.5,c('ink'));
+    arrow(px,py,0,-m*g,forceScale,c('weight'));
+  }
+  if(scene==='book') {
+    arrow(contactX,origin.y,0,ry,forceScale,c('support'));
+    arrow(contactX,origin.y,rx,0,forceScale,c('friction'));
+  } else {
+    arrow(origin.x,origin.y,rx,ry,forceScale,c('support'));
+  }
+}
+
+function values(id,rows) {
+  $(id).replaceChildren(...rows.flatMap(([label,value]) => {
+    const term=document.createElement('dt'), number=document.createElement('dd');
+    term.textContent=label; number.textContent=value;
+    return [term,number];
+  }));
+}
+function format(n) {
+  return (Math.round(n*100)/100).toString().replace('-','−');
+}
+function directed(n,negative,positive) {
+  const magnitude=format(Math.abs(n));
+  return magnitude+' N'+(magnitude==='0'?'':n<0?' '+negative:' '+positive);
+}
+function output(id,value) {
+  document.querySelector('output[for="'+id+'"]').textContent=value;
+}
+
+function render() {
+  const {q,w}=stateAt();
+  const upright=scene==='book' && nearZero(model.initial);
+  const f=forces(q,w);
+  draw(q,f,upright);
+  $('play').textContent=playing?'Pause':time===0?'Release':time>=end?'Replay':'Play';
+  $('phase').textContent=time===0?'At release':time>=end && end?'End of motion':'During motion';
+  const angle = scene==='book' ? Math.abs(q/rad) : q/rad;
+  values('motion-values',[
+    [scene==='book'?'Angle from upright':'Angle from horizontal',format(angle)+'°'],
+    ['Net torque',format(upright?0:f.torque)+' N·m'],
+    ['Angular acceleration',format(upright?0:f.alpha)+' rad/s²']
+  ]);
+  const rows=f.points.map(({m},i)=>[scene==='beam'?(i===0?'2 kg box weight':'1 kg box weight'):'Weight',format(m*g)+' N down']);
+  if(scene==='book'){
+    rows.push(['Normal force',directed(upright?bookMass*g:f.ry,'down','up')],['Static friction',directed(upright?0:f.rx,'left','right')]);
+  } else {
+    rows.push([scene==='rod'?'Hinge force, horizontal':'Pivot force, horizontal',directed(f.rx,'left','right')],
+              [scene==='rod'?'Hinge force, vertical':'Pivot force, vertical',directed(f.ry,'down','up')]);
+  }
+  values('force-values',rows);
+  $('time').value=time;
+  output('time',time.toFixed(2)+' s');
+  output('a',format(Number($('a').value))+' m');
+  output('b',format(Number($('b').value))+' m');
+  output('angle',format(Number($('angle').value))+'°');
+}
+
+const scenes = {
+  rod:['A uniform 2 kg rod, 0.6 m long, is released from horizontal about a frictionless hinge.','Anti-clockwise is positive.','Hinge force'],
+  beam:['The boxes stay fixed to the light beam after release. The arrows show the external forces on the beam and boxes together.','Move either box before release. Right and anti-clockwise are positive.','Pivot force'],
+  book:['The book starts from rest. Static friction keeps its lower corner from slipping as it turns.','The balance point is '+format(critical/rad)+'° from upright. Anti-clockwise is positive.','Normal force']
+};
+function setScene(next) {
+  scene=next;
+  for(const b of document.querySelectorAll('[data-scene]')) b.setAttribute('aria-pressed',b.dataset.scene===scene);
+  $('box-a').hidden=$('box-b').hidden=scene!=='beam';
+  $('angle-control').hidden=$('friction-key').hidden=scene!=='book';
+  [$('description').textContent,$('extra').textContent,$('support-key').textContent]=scenes[scene];
+  canvas.setAttribute('aria-label','Force diagram: '+document.querySelector('[data-scene="'+scene+'"]').textContent);
+  plan();
+}
+function setBox(id,value) {
+  const [min,max]=id==='a'?[-1.36,Number($('b').value)-boxWidth]:[Number($('a').value)+boxWidth,1.36];
+  $(id).value=clamp(Math.round(value*100)/100,min,max);
+  plan();
+}
+
+function playPause() {
+  if(!end) return;
+  if(playing){pause();render();return;}
+  if(time>=end) time=0;
+  $('status').textContent='';
+  playing=true;lastFrame=0;render();
+  frameId=requestAnimationFrame(frame);
+}
+function pause() {
+  playing=false;
+  cancelAnimationFrame(frameId);
+}
+function frame(now) {
+  if(!playing)return;
+  if(lastFrame)time=Math.min(end,time+Math.min(.05,(now-lastFrame)/1000)*Number($('speed').value));
+  lastFrame=now;
+  if(time>=end){
+    playing=false;
+    const q=samples.at(-1).q;
+    $('status').textContent=scene==='book'
+      ? (nearZero(q)?'The book reaches upright. Forces shown just before contact.':nearZero(q-model.min)?'The book reaches the table. Forces shown just before contact.':'Playback ends after 6 s.')
+      : model.endText;
+  }
+  render();
+  if(playing)frameId=requestAnimationFrame(frame);
+}
+function toggleControls() {
+  const hidden=document.body.classList.toggle('clean');
+  $('hide').textContent=hidden?'Show controls':'Hide controls';
+  $('hide').setAttribute('aria-pressed',hidden);
+}
+function toggleTheme(){
+  const dark=document.documentElement.toggleAttribute('data-dark');
+  $('theme').setAttribute('aria-pressed',dark);
+  $('theme').textContent=dark?'Light mode':'Dark mode';
+  render();
+}
+
+for(const el of document.querySelectorAll('[data-scene]'))el.onclick=()=>setScene(el.dataset.scene);
+$('play').onclick=playPause;
+$('reset').onclick=plan;
+$('hide').onclick=toggleControls;
+$('theme').onclick=toggleTheme;
+$('angle').oninput=plan;
+$('balance').onclick=()=>{$('angle').value=critical/rad;plan();};
+for(const id of ['a','b'])$(id).oninput=()=>setBox(id,Number($(id).value));
+$('time').oninput=()=>{pause();time=Math.min(end,Number($('time').value));$('status').textContent='';render();};
+let drag;
+canvas.onpointerdown=event=>{
+  if(scene!=='beam'||time!==0||playing||!view)return;
+  const bounds=canvas.getBoundingClientRect();
+  const x=(event.clientX-bounds.left-view.x0)/view.k;
+  const y=(event.clientY-bounds.top-(bounds.height-370*view.k)/2)/view.k;
+  if(y>view.origin.y || y<view.origin.y-(beamHeight/2+boxHeight)*view.scale-7)return;
+  const point=(x-view.origin.x)/view.scale;
+  drag=['a','b'].find(id=>Math.abs(Number($(id).value)-point)<=boxWidth/2);
+  if(drag){canvas.setPointerCapture(event.pointerId);canvas.style.touchAction='none';}
+};
+canvas.onpointermove=event=>{
+  if(!drag||!view)return;
+  const point=((event.clientX-canvas.getBoundingClientRect().left-view.x0)/view.k-view.origin.x)/view.scale;
+  setBox(drag,point);
+};
+canvas.onlostpointercapture=()=>{drag=null;canvas.style.touchAction='';};
+document.addEventListener('keydown',event=>{
+  if(event.altKey||event.ctrlKey||event.metaKey||event.repeat)return;
+  if(['BUTTON','INPUT','SELECT'].includes(event.target.tagName) && event.code==='Space')return;
+  if(event.code==='Space'){event.preventDefault();playPause();}
+  if(event.key.toLowerCase()==='r')plan();
+  if(event.key.toLowerCase()==='h')toggleControls();
+  if(event.key.toLowerCase()==='t')toggleTheme();
+});
+new ResizeObserver(()=>render()).observe(canvas);
+setScene('rod');
+</script>
+</html>
