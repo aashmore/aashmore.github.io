@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f5ed">
+<title>Number Lab | Maths practice</title>
+<style>
+:root{color-scheme:light;--paper:#f6f5ed;--ink:#202f2b;--muted:#56675d;--green:#25694d;--mint:#dcefe0;--line:#dce0d4;--white:#fffefa;--amber:#ac6814;--shadow:0 14px 38px #243a2810;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);min-height:100vh}button,input,select{font:inherit}button,select{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d79536;outline-offset:3px}button{border:0;border-radius:12px;font-weight:720;transition:background .15s,transform .15s}button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:default}button[hidden],section[hidden],div[hidden],p[hidden]{display:none!important}.wrap{max-width:1000px;margin:auto;padding:26px 24px 64px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;transform:rotate(-8deg)}.logo span{border-radius:7px;background:var(--green);display:grid;place-items:center;font-weight:900;color:white;font-size:18px}.logo span:nth-child(2){background:#f3bc54;color:var(--ink)}.logo span:nth-child(3){background:#e0dfbb;color:var(--ink)}.logo span:nth-child(4){background:#8dc4aa;color:var(--ink)}.brand h1{font-size:27px;line-height:1;margin:0;letter-spacing:-.8px}.brand p{margin:7px 0 0;font-size:13px;color:var(--muted)}.print-button{background:transparent;border:1px solid var(--line);color:var(--ink);padding:10px 14px;font-size:14px}.print-button:hover{background:#fff}.shell{display:grid;grid-template-columns:minmax(0,1fr) 258px;gap:22px;align-items:start}.main{background:var(--white);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:clamp(20px,4vw,40px);min-height:500px}.progressrow{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;color:var(--muted);font-weight:650}.progress{height:9px;background:#e8e9df;border-radius:100px;margin:11px 0 36px;overflow:hidden}.progress>div{height:100%;background:var(--green);width:0%;border-radius:100px;transition:width .3s ease}.type{font-size:13px;color:var(--green);font-weight:780;letter-spacing:.03em;margin:0 0 12px}.question{font-size:clamp(28px,4.6vw,43px);font-weight:780;letter-spacing:-1px;line-height:1.2;min-height:80px;display:flex;align-items:center;margin:0 0 27px;overflow-wrap:break-word}.question.word{font-size:clamp(23px,3.2vw,32px);font-weight:670;line-height:1.36;letter-spacing:-.5px}.answer-label{display:block;font-size:14px;font-weight:680;color:var(--muted);margin:0 0 8px}.answer-row{display:flex;gap:10px;align-items:stretch}.answer{width:100%;min-width:0;background:white;border:2px solid #bdc9bd;border-radius:13px;color:var(--ink);font-size:32px;font-weight:750;text-align:center;padding:12px;letter-spacing:.02em}.answer::placeholder{color:#a5afa3}.primary{background:var(--green);color:#fff;padding:13px 20px;white-space:nowrap;min-width:115px}.primary:hover{background:#184e36}.primary:disabled:hover{background:var(--green)}.secondary{color:var(--green);background:var(--mint);padding:11px 17px}.secondary:hover{background:#c9e7ce}.sub-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}.text-button{background:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px;padding:10px 2px;font-size:14px}.text-button:hover{color:var(--green)}.feedback{margin-top:20px;border-radius:14px;padding:14px 16px;background:#fff0d7;border:1px solid #efd8af;color:#70430d;line-height:1.45;font-size:15px}.feedback.good{background:var(--mint);color:#184a31;border-color:#c3dfc7}.feedback.note{background:#edf1e7;color:#35493c;border-color:var(--line)}.feedback strong{display:block;margin-bottom:4px}.side{display:flex;flex-direction:column;gap:16px}.panel{background:#eeeee5;border:1px solid #e0e2d6;border-radius:20px;padding:20px}.panel h2{font-size:17px;letter-spacing:-.2px;margin:0 0 16px}.panel label{display:block;font-weight:650;color:var(--muted);font-size:13px;margin:14px 0 7px}.panel select{width:100%;border:1px solid #d0d7ca;background:var(--white);color:var(--ink);border-radius:10px;padding:11px 10px;font-weight:680}.start{width:100%;margin-top:18px}.stats{background:var(--mint);border:1px solid #cbded0;border-radius:20px;padding:20px;display:flex;align-items:center;gap:14px}.stat-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fffefa;color:var(--green);font-size:26px;font-weight:bold;flex-shrink:0}.stat-value{font-size:25px;font-weight:800;line-height:1;letter-spacing:-.5px}.stat-label{font-size:13px;color:var(--muted);margin-top:6px}.note-small{font-size:13px;line-height:1.6;color:var(--muted);margin:0 4px}.finish{text-align:center;padding:24px 0}.finish h2{font-size:38px;letter-spacing:-1px;margin:0 0 12px}.finish p{color:var(--muted);line-height:1.6}.big-score{font-size:clamp(44px,8vw,76px);font-weight:850;letter-spacing:-3px;color:var(--green);margin:15px 0 0}.review{margin:28px 0;text-align:left;border-top:1px solid var(--line);padding-top:18px}.review h3{margin:0 0 12px;font-size:17px}.review-item{padding:12px 0;border-bottom:1px solid var(--line)}.review-item p{font-weight:700;margin:0 0 5px;line-height:1.35}.review-item span{font-size:14px;color:var(--muted);line-height:1.5}.worksheet{display:none}.screen-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:720px){.wrap{padding:20px 14px 42px}.top{margin-bottom:23px}.brand h1{font-size:23px}.brand p{display:none}.logo{width:39px;height:39px}.print-button{font-size:12px;padding:9px 10px}.shell{grid-template-columns:1fr;gap:16px}.main{min-height:420px;border-radius:19px}.progress{margin-bottom:28px}.side{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding:16px}.panel h2{grid-column:1/-1;margin:0}.panel .start{grid-column:1/-1;margin-top:14px}.stats{grid-column:1/-1;padding:14px}.note-small{grid-column:1/-1}.question{min-height:60px}.answer-row{gap:8px}.answer{font-size:28px}.primary{min-width:95px;padding:12px 13px}.sub-actions{gap:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{body{background:white;color:black;font:12pt Georgia,serif}.wrap{display:none}.worksheet{display:block;padding:0}.worksheet h1{font-size:25pt;margin:0 0 6mm}.worksheet .meta{display:flex;justify-content:space-between;border-bottom:1px solid #aaa;padding-bottom:5mm;margin-bottom:5mm}.worksheet ol{padding-left:8mm;columns:2;column-gap:12mm}.worksheet li{break-inside:avoid;padding:0 0 7mm 2mm;line-height:1.4}.worksheet li .blank{display:block;width:75%;border-bottom:1px solid #333;height:7mm}.worksheet .key{break-before:page}.worksheet .key ol{columns:3}.worksheet .key li{padding-bottom:3mm} @page{margin:16mm}}
+#percentDone.timer{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--green)}#percentDone.urgent{color:#a2481a}.progress.timed>div{transition:none}.feedback.speed{margin-top:16px;padding:10px 14px}.feedback.speed strong{display:inline;margin-right:5px}.timed-question{font-size:clamp(41px,8vw,66px);letter-spacing:-2px;justify-content:center}.timed-question+.answer-label{text-align:center}button:disabled{cursor:default}.slow-row{display:flex;justify-content:space-between;align-items:center;gap:12px}.slow-time{white-space:nowrap;background:#fff0d7;color:#70430d;border-radius:9px;padding:8px 10px;font-size:15px;font-variant-numeric:tabular-nums}.slow-empty{font-size:14px;margin:0;color:var(--muted);line-height:1.45}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<div class="brand"><div class="logo" aria-hidden="true"><span>+</span><span>×</span><span>÷</span><span>?</span></div><div><h1>Number Lab</h1><p>A little maths adventure</p></div></div>
+<button id="print" class="print-button">Print worksheet</button>
+</header>
+<div class="shell">
+<main class="main" id="quiz">
+<section id="play">
+<div class="progressrow"><span id="questionCount">Question 1 of 12</span><span id="percentDone">0 complete</span></div>
+<div class="progress" role="progressbar" aria-label="Round progress" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><div id="progressFill"></div></div>
+<p class="type" id="category"></p>
+<h2 class="question" id="question"></h2>
+<form id="answerForm" novalidate>
+<label class="answer-label" for="answer">Your answer</label>
+<div class="answer-row"><input id="answer" class="answer" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="?" aria-describedby="question" maxlength="8"><button class="primary" type="submit" id="check">Check</button></div>
+</form>
+<div class="sub-actions"><button class="secondary" id="hint">Get a hint</button><button class="text-button" id="skip">Skip question</button><button class="primary" id="next" hidden>Next question</button></div>
+<div class="feedback" role="status" aria-live="polite" id="feedback" hidden></div>
+</section>
+<section id="finish" class="finish" hidden>
+<h2 id="finishHeading">Brilliant work!</h2>
+<div class="big-score" id="finalScore"></div><p id="finalMessage"></p>
+<button class="primary" id="again">Play another round</button>
+<div class="review" id="review" hidden><h3>Questions to try again</h3><div id="reviewList"></div></div>
+<div class="review" id="slowReview" hidden><h3 id="slowReviewTitle">Questions over 10 seconds</h3><div id="slowReviewList"></div></div>
+</section>
+</main>
+<aside class="side">
+<section class="panel" aria-label="Practice settings">
+<h2>Make your round</h2>
+<div id="levelSetting"><label for="level">Level</label><select id="level"><option value="0">Warm-up</option><option value="1" selected>Challenge</option><option value="2">Super challenge</option></select></div>
+<div><label for="topic">Topics</label><select id="topic"><option value="mixed">A bit of everything</option><option value="facts">Times tables &amp; division</option><option value="timed">Timed multiplication test</option><option value="number">Number puzzles</option><option value="story">Word problems</option><option value="measure">Shapes &amp; fractions</option></select></div>
+<div id="lengthSetting"><label for="length">Questions</label><select id="length"><option>8</option><option selected>12</option><option>20</option></select></div>
+<div id="timeSetting" hidden><label for="timeLimit">Time limit</label><select id="timeLimit"><option value="15">15 seconds</option><option value="30">30 seconds</option><option value="60" selected>1 minute</option><option value="90">1 minute 30 seconds</option><option value="120">2 minutes</option><option value="180">3 minutes</option><option value="300">5 minutes</option></select></div><button class="primary start" id="start">Start new round</button>
+</section>
+<div class="stats"><span class="stat-icon" aria-hidden="true">✓</span><div><div class="stat-value" id="score">0</div><div class="stat-label" id="scoreLabel">Right first time</div></div></div>
+<p class="note-small" id="practiceNote">Take your time. Hints are there to help you work it out, and mistakes are part of learning.</p>
+</aside>
+</div></div>
+<div class="worksheet" id="worksheet"></div>
+<script>
+"use strict";
+const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[r(0,a.length-1)];
+const Q=(category,question,answer,hint,explanation,word=false)=>({category,question,answer,hint,explanation,word});
+const times=(l)=>{let a=r(l===0?2:4,12),b=r(2,12);return Q("Multiplication",a+" × "+b+" = ?",a*b,"Think of "+a+" groups of "+b+".",a+" groups of "+b+" make "+(a*b)+".")};
+const div=(l)=>{let a=r(2,12),b=r(l===0?2:4,12),n=a*b;return Q("Division",n+" ÷ "+a+" = ?",b,"Which number times "+a+" gives "+n+"?",a+" × "+b+" = "+n+", so "+n+" ÷ "+a+" = "+b+".")};
+const missing=(l)=>{let a=r(2,12),b=r(l===0?2:4,12);return Q("Missing number",a+" × ? = "+a*b,b,"You can undo multiplication by dividing.",a*b+" ÷ "+a+" = "+b+".")};
+const multi=(l)=>{let a=r(2,12),b=r(2,12),c=r(2,l===2?12:6),n=a*b;return Q("Two-step maths","("+a+" × "+b+") + "+c+" = ?",n+c,"Work out the brackets first.",a+" × "+b+" = "+n+", then "+n+" + "+c+" = "+(n+c)+".")};
+const add=(l)=>{let a=r(12,l===0?49:l===1?99:499),b=r(11,l===0?49:l===1?99:499);return Q("Addition",a+" + "+b+" = ?",a+b,"Split "+b+" into tens and ones"+(b>=100?", with hundreds too.":"."),"Add "+Math.floor(b/10)*10+" to "+a+", then add "+b%10+". That's "+(a+b)+".")};
+const sub=(l)=>{let a=r(25,l===0?80:l===1?150:600),b=r(8,a-5);return Q("Subtraction",a+" − "+b+" = ?",a-b,"Try subtracting tens first, then ones.","Subtract "+Math.floor(b/10)*10+" from "+a+", then "+b%10+". That leaves "+(a-b)+".")};
+const sequence=(l)=>{let step=r(2,l===0?5:l===1?12:18),s=r(1,15),pos=r(2,4),seq=Array.from({length:5},(_,i)=>s+i*step);let str=seq.map((n,i)=>i===pos?"?":n).join(", ");return Q("Number pattern",str,seq[pos],"Find the difference between the first two numbers.","Each number is "+step+" more than the one before it. The missing number is "+seq[pos]+".")};
+const balance=(l)=>{let a=r(2,12),b=r(2,12),n=a*b,x=r(1,Math.min(n-1,l===0?15:40));return Q("Balance puzzle",a+" × "+b+" = "+x+" + ?",n-x,"The two sides of the equals sign must have the same value.",a+" × "+b+" = "+n+". Then "+n+" − "+x+" = "+(n-x)+".")};
+const double=(l)=>{let a=r(5,l===0?20:l===1?50:120);return Q("Number sense","What is double "+a+"?",2*a,"Double means add a number to itself.",a+" + "+a+" = "+a*2+".",true)};
+const near=(l)=>{let a=r(3,l===1?9:19)*10+r(6,9),b=r(13,l===1?49:99),round=Math.ceil(a/10)*10;return Q("Mental maths",a+" + "+b+" = ?",a+b,"Try using "+round+" instead of "+a+", then take away the extra.",round+" + "+b+" = "+(round+b)+". Take away "+(round-a)+" to get "+(a+b)+".")};
+const stepTwice=(l)=>{let a=r(1,4),b=r(2,4),n=a+5*b;return Q("Number pattern",a+", "+(a+b)+", "+(a+2*b)+", "+(a+3*b)+", "+(a+4*b)+", ?",n,"Look at how much each number increases.","Add "+b+" each time. The next number is "+n+".")};
+const share=(l)=>{let a=r(2,12),b=r(2,12),n=a*b;return Q("Sharing","You share "+n+" stickers equally among "+a+" children. How many does each child get?",b,"Divide the stickers by the number of children.",n+" ÷ "+a+" = "+b+" stickers.",true)};
+const groups=(l)=>{let a=r(2,l===0?8:12),b=r(2,12);let v=pick([["boxes","pencils"],["baskets","apples"],["bags","marbles"]]);return Q("Groups","There are "+a+" "+v[0]+" with "+b+" "+v[1]+" in each. How many "+v[1]+" are there altogether?",a*b,"Multiply the number in each group by the number of groups.",a+" × "+b+" = "+a*b+" "+v[1]+".",true)};
+const left=(l)=>{let a=r(3,12),b=r(2,12),n=a*b,c=r(2,n-1);return Q("Two-step story","You have "+a+" packets of "+b+" beads. You give away "+c+" beads. How many are left?",n-c,"First find the total number of beads.",a+" × "+b+" = "+n+". Then "+n+" − "+c+" = "+(n-c)+".",true)};
+const money=(l)=>{let a=r(2,9),b=r(2,12)*5,n=a*b;return Q("Money","A toy costs "+b+" cents. How many cents do "+a+" toys cost?",n,"Multiply the price by the number of toys.",a+" × "+b+" = "+n+" cents.",true)};
+const books=(l)=>{let a=r(3,10),b=r(3,12),c=r(1,15);return Q("Two-step story","A shelf has "+a+" stacks of "+b+" books, plus "+c+" loose books. How many books are on the shelf?",a*b+c,"Count the books in the stacks first.",a+" × "+b+" = "+a*b+". Add "+c+" to get "+(a*b+c)+".",true)};
+const time=(l)=>{let a=r(1,5),b=r(5,9)*5;return Q("Time","A game starts at "+a+":00 and lasts "+b+" minutes. How many minutes past "+a+":00 does it end?",b,"The game begins exactly on the hour.", "The game ends at "+a+":"+b+", which is "+b+" minutes past the hour.",true)};
+const half=(l)=>{let d=pick(l===0?[2,4]:[2,3,4,5,6,8]),n=d*r(2,12);return Q("Fractions","What is 1/"+d+" of "+n+"?",n/d,"Split "+n+" into "+d+" equal groups.",n+" ÷ "+d+" = "+(n/d)+".",true)};
+const fraction=(l)=>{let d=pick([3,4,5,6,8]),a=r(2,d-1),n=d*r(2,10);return Q("Fractions","What is "+a+"/"+d+" of "+n+"?",a*n/d,"Find 1/"+d+" of "+n+" first. Then multiply by "+a+".",n+" ÷ "+d+" = "+n/d+". "+a+" × "+n/d+" = "+a*n/d+".",true)};
+const perimeter=(l)=>{let a=r(3,12),b=r(2,a-1);return Q("Perimeter","A rectangle is "+a+" cm long and "+b+" cm wide. How far is it around the outside, in cm?",2*(a+b),"A rectangle has two long sides and two short sides.",a+" + "+b+" + "+a+" + "+b+" = "+2*(a+b)+" cm.",true)};
+const area=(l)=>{let a=r(3,12),b=r(2,12);return Q("Area","A rectangle of tiles has "+a+" rows and "+b+" tiles in each row. How many tiles cover it?",a*b,"Multiply the rows by the tiles in one row.",a+" × "+b+" = "+a*b+" tiles.",true)};
+const length=(l)=>{let a=r(2,9)*10,b=r(2,9)*5;return Q("Length","One ribbon is "+a+" cm long and another is "+b+" cm long. How long are they together, in cm?",a+b,"Add the two lengths.",a+" + "+b+" = "+(a+b)+" cm.",true)};
+const largerProduct=(l)=>{let a=r(13,24),b=r(2,8);return Q("Split it up",a+" × "+b+" = ?",a*b,"Split "+a+" into "+Math.floor(a/10)*10+" and "+a%10+". Multiply each part by "+b+".",Math.floor(a/10)*10+" × "+b+" + "+a%10+" × "+b+" = "+a*b+".")};
+const remainder=(l)=>{let a=r(3,12),b=r(3,12),c=r(1,a-1),n=a*b+c;return Q("Leftovers","You put "+n+" counters into groups of "+a+". How many counters will be left over after making as many full groups as possible?",c,"Find the largest multiple of "+a+" that is not bigger than "+n+".",a+" × "+b+" = "+a*b+". Then "+n+" − "+a*b+" = "+c+".",true)};
+const elapsed=(l)=>{let h=r(1,8),m=pick([15,20,25,30,35,40,45]),extra=pick([20,25,30,35,40]);return Q("Time","A game starts at "+h+":"+m+" and lasts "+extra+" minutes. How many minutes after "+h+":00 will it end?",m+extra,"Add the minutes on the clock to the length of the game.",m+" + "+extra+" = "+(m+extra)+" minutes after "+h+":00.",true)};
+const square=(l)=>{let a=r(3,12);return Q("Squares","A square has "+a+" cm on every side. What is its area in square cm?",a*a,"Multiply one side length by itself.",a+" × "+a+" = "+a*a+" square cm.",true)};
+const reverse=(l)=>{let a=r(2,8),b=r(3,12),c=r(2,9);return Q("Mystery number","I multiply a number by "+a+" and then add "+c+". My answer is "+(a*b+c)+". What was my starting number?",b,"Undo the addition first, then undo the multiplication.","("+ (a*b+c)+" − "+c+") ÷ "+a+" = "+b+".",true)};
+const bags=(l)=>{let a=r(3,9),b=r(2,9),c=r(2,8),d=r(1,a*b-1);return Q("Three-step story","You have "+a+" bags with "+b+" marbles in each. A friend gives you "+c+" more marbles, then you lose "+d+". How many marbles do you have left?",a*b+c-d,"Find the marbles in the bags, then add the extra marbles and subtract the lost ones.",a+" × "+b+" + "+c+" − "+d+" = "+(a*b+c-d)+".",true)};
+const pools=[
+{facts:[times,div,missing],number:[add,sub,sequence,double,stepTwice],story:[share,groups,money],measure:[half,area,length]},
+{facts:[times,div,missing,balance,multi],number:[add,sub,sequence,balance,near,reverse],story:[share,groups,left,money,books],measure:[half,fraction,perimeter,area,square]},
+{facts:[times,div,missing,balance,multi,largerProduct,remainder],number:[add,sub,sequence,near,reverse,balance,largerProduct],story:[left,money,books,remainder,bags,reverse],measure:[fraction,perimeter,area,square,elapsed]}
+];
+function makeRound(level,topic,length){
+ const bank=pools[level];let categories=Object.keys(bank);let done=[],used=new Set(),last=null;
+ let bag=[];
+ for(let i=0;i<length;i++){
+   let kind=topic;
+   if(topic==="mixed"){if(!bag.length){bag=categories.slice();for(let j=bag.length-1;j>0;j--){let k=r(0,j);[bag[j],bag[k]]=[bag[k],bag[j]];}if(bag.length>1&&bag[0]===last){[bag[0],bag[1]]=[bag[1],bag[0]];}}kind=bag.shift();last=kind;}
+   let q;for(let tries=0;tries<100;tries++){q=pick(bank[kind])(level);if(!used.has(q.question))break;}
+   used.add(q.question);done.push(q);
+ }
+ return done;
+}
+const $=id=>document.getElementById(id);
+let questions=[],index=0,first=0,attempts=0,locked=false,mistakes=[];
+let mode="practice",timerId=null,deadline=0,durationMs=0,timedActive=false,timedDeck=[],timedQuestion=null,timedAnswered=0,timedSkipped=0,lastTimedQuestion=null,timedQuestionStartedAt=0,slowQuestions=[];
+function updateSettings(){
+ const selected=$("topic").value==="timed";
+ $("levelSetting").hidden=selected;$("lengthSetting").hidden=selected;$("timeSetting").hidden=!selected;
+ $("start").textContent=selected?"Start timed test":"Start new round";
+}
+function stopClock(){if(timerId!==null){clearInterval(timerId);timerId=null;}timedActive=false;}
+function changeMode(timed){
+ $("scoreLabel").textContent=timed?"Correct answers":"Right first time";
+ $("practiceNote").textContent=timed?"Press Check or Enter to move straight to the next multiplication. Incorrect answers are saved for review.":"Take your time. Hints are there to help you work it out, and mistakes are part of learning.";
+ $("print").disabled=timed;
+ $("print").title=timed?"Print worksheets in the regular practice modes.":"";
+ $("percentDone").classList.toggle("timer",timed);
+ $("percentDone").classList.toggle("urgent",false);
+ document.querySelector(".progress").classList.toggle("timed",timed);
+ $("question").classList.toggle("timed-question",timed);
+}
+function shuffledFacts(){
+ const facts=[];
+ for(let a=1;a<=12;a++)for(let b=1;b<=12;b++)facts.push(Q("Multiplication",a+" × "+b+" = ?",a*b,"",a+" × "+b+" = "+(a*b)+"."));
+ for(let i=facts.length-1;i>0;i--){const j=r(0,i);[facts[i],facts[j]]=[facts[j],facts[i]];}
+ if(lastTimedQuestion&&facts[facts.length-1].question===lastTimedQuestion.question){[facts[0],facts[facts.length-1]]=[facts[facts.length-1],facts[0]];}
+ return facts;
+}
+function nextTimedQuestion(){
+ if(!timedActive)return;
+ if(!timedDeck.length)timedDeck=shuffledFacts();
+ timedQuestion=timedDeck.pop();lastTimedQuestion=timedQuestion;
+ $("category").textContent="Multiplication sprint";
+ $("question").textContent=timedQuestion.question;
+ $("question").classList.toggle("word",false);
+ $("answer").value="";$("answer").disabled=false;$("check").disabled=false;
+ $("hint").hidden=true;$("skip").hidden=false;$("next").hidden=true;
+ timedQuestionStartedAt=performance.now();$("answer").focus();
+}
+function updateClock(){
+ if(!timedActive)return false;
+ const left=Math.max(0,deadline-performance.now());
+ if(left<=0){finishTimed();return false;}
+ const seconds=Math.ceil(left/1000);
+ const mins=Math.floor(seconds/60),secs=String(seconds%60).padStart(2,"0");
+ $("questionCount").textContent=timedAnswered+" answered"+(timedSkipped?" · "+timedSkipped+" skipped":"");
+ $("percentDone").textContent=mins+":"+secs+" left";
+ $("percentDone").classList.toggle("urgent",seconds<=10);
+ $("progressFill").style.width=(100*left/durationMs)+"%";
+ const bar=document.querySelector(".progress");
+ bar.setAttribute("aria-label","Time remaining");bar.setAttribute("aria-valuemax",durationMs/1000);bar.setAttribute("aria-valuenow",seconds);
+ $("score").textContent=first;
+ return true;
+}
+function startTimed(){
+ stopClock();mode="timed";changeMode(true);
+ first=0;timedAnswered=0;timedSkipped=0;mistakes=[];timedDeck=[];lastTimedQuestion=null;slowQuestions=[];$("slowReview").hidden=true;
+ durationMs=Number($("timeLimit").value)*1000;
+ $("play").hidden=false;$("finish").hidden=true;$("feedback").hidden=true;
+ $("check").textContent="Check";locked=false;
+ timedActive=true;deadline=performance.now()+durationMs;
+ nextTimedQuestion();updateClock();timerId=setInterval(updateClock,100);
+}
+function timedSubmit(input){
+ if(!updateClock())return;
+ if(!/^\d+$/.test(input)){say("note speed","Type a whole number.","Then press Check or Enter.");$("answer").focus();return;}
+ const q=timedQuestion;const answer=Number(input);timedAnswered++;recordSlowQuestion(q,performance.now()-timedQuestionStartedAt,answer===q.answer?"correct":"incorrect",answer);
+ if(answer===q.answer){first++;say("good speed","Correct!","");}
+ else{mistakes.push({...q,explanation:"You answered "+answer+". "+q.explanation});say("speed","Not quite.",q.explanation);}
+ nextTimedQuestion();updateClock();
+}
+function timedSkip(){
+ if(!updateClock())return;
+ timedSkipped++;const q=timedQuestion;recordSlowQuestion(q,performance.now()-timedQuestionStartedAt,"skipped");mistakes.push({...q,explanation:"Skipped. "+q.explanation});
+ say("note speed","Skipped.",q.explanation);nextTimedQuestion();updateClock();
+}
+function showReview(){
+ const area=$("reviewList");area.replaceChildren();$("review").hidden=mistakes.length===0;
+ mistakes.forEach(q=>{const d=document.createElement("div");d.className="review-item";const p=document.createElement("p");p.textContent=q.question;const a=document.createElement("span");a.textContent=q.explanation;d.append(p,a);area.append(d);});
+}
+function recordSlowQuestion(q, elapsedMs, status, answer=null){
+ if(q&&elapsedMs>10000){
+  slowQuestions.push({q,elapsedMs,status,answer});
+ }
+}
+function showSlowReview(){
+ const area=$("slowReviewList");area.replaceChildren();$("slowReview").hidden=false;
+ $("slowReviewTitle").textContent="Questions over 10 seconds ("+slowQuestions.length+")";
+ if(!slowQuestions.length){
+  const message=document.createElement("p");message.className="slow-empty";message.textContent="No question took more than 10 seconds. Great work!";area.append(message);return;
+ }
+ for(const item of [...slowQuestions].sort((a,b)=>b.elapsedMs-a.elapsedMs)){
+  const row=document.createElement("div");row.className="review-item slow-row";
+  const detail=document.createElement("div");
+  const equation=document.createElement("p");equation.textContent=item.q.question.replace("?",String(item.q.answer));
+  const status=document.createElement("span");
+  status.textContent=item.status==="correct"?"Correct answer":item.status==="incorrect"?"Incorrect — answered "+item.answer:item.status==="skipped"?"Skipped":"Unanswered when time ran out";
+  detail.append(equation,status);
+  const duration=document.createElement("strong");duration.className="slow-time";
+  duration.textContent=(Math.ceil(item.elapsedMs/100)/10).toFixed(1)+" s";
+  row.append(detail,duration);area.append(row);
+ }
+}
+function finishTimed(){
+ if(!timedActive)return;recordSlowQuestion(timedQuestion,deadline-timedQuestionStartedAt,"unanswered");stopClock();locked=true;$("score").textContent=first;
+ $("play").hidden=true;$("finish").hidden=false;
+ $("finishHeading").textContent="Time's up!";
+ $("finalScore").textContent=first+" correct";
+ const wrong=timedAnswered-first;
+ $("finalMessage").textContent=timedAnswered+" answered · "+wrong+" incorrect · "+timedSkipped+" skipped"+(timedAnswered?" · "+Math.round(100*first/timedAnswered)+"% accuracy":"")+".";
+ showReview();showSlowReview();$("again").focus();
+}
+function say(kind,title,body){const el=$("feedback");el.className="feedback "+kind;el.replaceChildren();const strong=document.createElement("strong");strong.textContent=title;el.append(strong,document.createTextNode(body));el.hidden=false;}
+function progress(completed){document.querySelector(".progress").setAttribute("aria-label","Round progress");$("questionCount").textContent="Question "+(index+1)+" of "+questions.length;$("percentDone").textContent=completed+" complete";$("progressFill").style.width=100*completed/questions.length+"%";const bar=document.querySelector(".progress");bar.setAttribute("aria-valuemax",questions.length);bar.setAttribute("aria-valuenow",completed);$("score").textContent=first;}
+function showQuestion(focus=false){const q=questions[index];attempts=0;locked=false;$("category").textContent=q.category;$("question").textContent=q.question;$("question").classList.toggle("word",q.word);$("answer").value="";$("answer").disabled=false;$("check").disabled=false;$("hint").hidden=false;$("skip").hidden=false;$("next").hidden=true;$("feedback").hidden=true;progress(index);if(focus)$("answer").focus();}
+function startRound(){if($("topic").value==="timed"){startTimed();return;}stopClock();mode="practice";changeMode(false);questions=makeRound(Number($("level").value),$("topic").value,Number($("length").value));index=0;first=0;mistakes=[];$("play").hidden=false;$("finish").hidden=true;showQuestion();}
+function settle(correct){const q=questions[index];locked=true;if(correct&&attempts===0)first++;else mistakes.push(q);$("answer").disabled=true;$("check").disabled=true;$("hint").hidden=true;$("skip").hidden=true;$("next").hidden=false;$("next").textContent=index===questions.length-1?"See results":"Next question";progress(index+1);if(correct)say("good","That's right!",q.explanation);else say("note","Let's learn from it.",q.explanation);$("next").focus();}
+function check(e){e.preventDefault();if(locked)return;const input=$("answer").value.trim();if(mode==="timed"){timedSubmit(input);return;}if(!/^\d+$/.test(input)){say("note","Type a whole number.","Then press Check.");$("answer").focus();return;}if(Number(input)===questions[index].answer){settle(true);}else{attempts++;say("","Not quite – try again.",attempts===1?"You can use a hint if you get stuck.":questions[index].hint);$("answer").focus();$("answer").select();}}
+function finish(){ $("slowReview").hidden=true;$("finishHeading").textContent="Brilliant work!";$("play").hidden=true;$("finish").hidden=false;$("finalScore").textContent=first+" / "+questions.length;$("finalMessage").textContent=first===questions.length?"You got every question right the first time!":first+" right on your first try. Keep practising the questions below.";const area=$("reviewList");area.replaceChildren();$("review").hidden=mistakes.length===0;mistakes.forEach(q=>{let d=document.createElement("div");d.className="review-item";let p=document.createElement("p");p.textContent=q.question;let a=document.createElement("span");a.textContent=q.explanation;d.append(p,a);area.append(d);});$("again").focus();}
+function next(){if(!locked)return;index++;if(index===questions.length)finish();else showQuestion(true);}
+function printRound(){const w=$("worksheet");w.replaceChildren();const h=document.createElement("h1");h.textContent="Number Lab – maths practice";const meta=document.createElement("div");meta.className="meta";meta.textContent="Name: ____________________     Date: ______________";const items=document.createElement("ol");const key=document.createElement("div");key.className="key";const title=document.createElement("h1");title.textContent="Answer key";const keys=document.createElement("ol");for(const q of questions){const li=document.createElement("li");li.textContent=q.question;const space=document.createElement("span");space.className="blank";li.append(space);items.append(li);const answer=document.createElement("li");answer.textContent=String(q.answer);keys.append(answer);}key.append(title,keys);w.append(h,meta,items,key);window.print();}
+$("answerForm").addEventListener("submit",check);
+$("next").addEventListener("click",next);
+$("skip").addEventListener("click",()=>{if(locked)return;if(mode==="timed")timedSkip();else settle(false);});
+$("hint").addEventListener("click",()=>{if(!locked)say("note","Here's a hint.",questions[index].hint);});
+$("again").addEventListener("click",startRound);
+$("start").addEventListener("click",startRound);
+$("print").addEventListener("click",()=>{if(mode==="practice")printRound();});
+$("topic").addEventListener("change",updateSettings);
+updateSettings();
+startRound();
+</script>
+</body>
+</html>
